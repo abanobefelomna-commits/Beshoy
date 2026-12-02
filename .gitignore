@@ -6,3 +6,4 @@ out/
 !.env.example
 .admin-setup-token
 .playwright-mcp/
+.vercel/
