@@ -1,4 +1,4 @@
-import { createAdminSession, hashPassword, safeEqual } from "@/lib/server/auth";
+import { createAdminSession, hashPassword } from "@/lib/server/auth";
 import { getDb } from "@/lib/server/db";
 import { isSameOrigin, jsonError } from "@/lib/server/request";
 
@@ -6,13 +6,13 @@ export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return jsonError("Request origin could not be verified.", 403);
-  const setupToken = process.env.ADMIN_SETUP_TOKEN;
-  if (!setupToken || setupToken.length < 32) return jsonError("Admin setup is not configured on the server.", 503);
 
-  let body: { setupToken?: string; password?: string };
-  try { body = await request.json(); } catch { return jsonError("Enter the setup key and password.", 400); }
+  let body: { password?: string; confirmPassword?: string };
+  try { body = await request.json(); } catch { return jsonError("Enter and confirm your password.", 400); }
   const password = body.password ?? "";
-  if (!safeEqual(body.setupToken ?? "", setupToken)) return jsonError("The setup key is not correct.", 403);
+  if (typeof body.confirmPassword === "string" && body.confirmPassword !== password) {
+    return jsonError("Those passwords do not match.", 400);
+  }
   if (password.length < 12 || password.length > 128) return jsonError("Choose a password between 12 and 128 characters.", 400);
 
   try {

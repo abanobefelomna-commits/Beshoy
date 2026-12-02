@@ -66,7 +66,6 @@ export default function AdminPanel() {
   const [storageReady, setStorageReady] = useState(false);
   const [loadingVideos, setLoadingVideos] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
-  const [setupToken, setSetupToken] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -159,13 +158,12 @@ export default function AdminPanel() {
       const response = await fetch(phase === "setup" ? "/api/admin/setup" : "/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(phase === "setup" ? { setupToken, password } : { password }),
+        body: JSON.stringify(phase === "setup" ? { password, confirmPassword } : { password }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not sign in.");
       setPassword("");
       setConfirmPassword("");
-      setSetupToken("");
       setPhase("dashboard");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not sign in.");
@@ -399,9 +397,8 @@ export default function AdminPanel() {
         {(phase === "setup" || phase === "login") && <section className="admin-card admin-access">
           <p className="admin-eyebrow">{phase === "setup" ? "FIRST TIME HERE?" : "OWNER ACCESS"}</p>
           <h2>{phase === "setup" ? "Create your admin password" : "Sign in to your studio"}</h2>
-          <p className="admin-help">{phase === "setup" ? "Enter the private one-time setup key and choose a password. This setup can only be completed once." : "Only the portfolio owner can add or manage projects."}</p>
+          <p className="admin-help">{phase === "setup" ? "Choose and confirm your admin password. This setup can only be completed once." : "Only the portfolio owner can add or manage projects."}</p>
           <form onSubmit={submitAccess} className="admin-form">
-            {phase === "setup" && <label>One-time setup key<input type="password" autoComplete="one-time-code" value={setupToken} onChange={(event) => setSetupToken(event.target.value)} required minLength={32}/></label>}
             <label>Admin password<input type="password" autoComplete={phase === "setup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={12} maxLength={128}/><small>Use at least 12 characters.</small></label>
             {phase === "setup" && <label>Confirm password<input type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required minLength={12} maxLength={128}/></label>}
             {notice && <p className="admin-alert" role="alert">{notice}</p>}

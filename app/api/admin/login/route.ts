@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
 import { createAdminSession, verifyPassword } from "@/lib/server/auth";
-import { getDb } from "@/lib/server/db";
+import { getDatabaseUrl, getDb } from "@/lib/server/db";
 import { isSameOrigin, jsonError } from "@/lib/server/request";
 
 export const runtime = "nodejs";
 
 function clientKeyHash(request: Request) {
   const address = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  const pepper = process.env.ADMIN_SETUP_TOKEN || process.env.DATABASE_URL || "admin-login-rate-limit";
+  const pepper = getDatabaseUrl() || "admin-login-rate-limit";
   return createHash("sha256").update(pepper).update("\0").update(address).digest("hex");
 }
 

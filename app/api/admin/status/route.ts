@@ -1,11 +1,11 @@
 import { getCurrentAdmin } from "@/lib/server/auth";
-import { getDb } from "@/lib/server/db";
+import { getDatabaseUrl, getDb } from "@/lib/server/db";
 
 export const runtime = "nodejs";
 
 export async function GET() {
-  if (!process.env.DATABASE_URL) {
-    return Response.json({ error: "Add DATABASE_URL to .env.local, then run the database migration.", code: "DATABASE_NOT_CONFIGURED" }, { status: 503 });
+  if (!getDatabaseUrl()) {
+    return Response.json({ error: "Database connection string (DATABASE_URL) is not configured on this environment.", code: "DATABASE_NOT_CONFIGURED" }, { status: 503 });
   }
 
   try {
@@ -19,9 +19,6 @@ export async function GET() {
     const rows = await sql`SELECT count(*)::int AS count FROM admin_users`;
     const adminCount = Number((rows[0] as { count: number }).count);
     if (adminCount === 0) {
-      if (!process.env.ADMIN_SETUP_TOKEN || process.env.ADMIN_SETUP_TOKEN.length < 32) {
-        return Response.json({ error: "Set ADMIN_SETUP_TOKEN to a random value with at least 32 characters before first setup.", code: "SETUP_TOKEN_NOT_CONFIGURED" }, { status: 503 });
-      }
       return Response.json({ setupRequired: true, authenticated: false, storageConfigured });
     }
 
