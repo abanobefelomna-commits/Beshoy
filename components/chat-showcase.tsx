@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Reveal } from "@/components/motion-primitives";
 
 const conversation = [
   { from: "client", label: "CLIENT", text: "I have some travel footage. Can it feel more cinematic?", time: "10:42 AM" },
@@ -37,14 +38,14 @@ export default function ChatShowcase() {
 
   return (
     <section className="chat-showcase section-rule" aria-labelledby="chat-showcase-title">
-      <div className="chat-intro">
+      <Reveal className="chat-intro" direction="right" distance={20}>
         <p className="chat-eyebrow"><span/> A CONVERSATION PREVIEW</p>
         <h2 id="chat-showcase-title">Every great edit starts with an idea.</h2>
         <p>Share the feeling you want your video to create. We’ll shape the story from there.</p>
         <a className="chat-cta" href="#contact">Start a project <span aria-hidden="true">↘</span></a>
-      </div>
+      </Reveal>
 
-      <div className="chat-window" aria-label="Sample conversation between a client and Beshooy">
+      <Reveal className="chat-window" direction="left" distance={22} delay={0.12} aria-label="Sample conversation between a client and Beshooy">
         <header className="chat-window-head">
           <span className="chat-avatar" aria-hidden="true">BZ</span>
           <span className="chat-person"><strong>Beshooy Zayer</strong><small>Video Editor</small></span>
@@ -61,7 +62,7 @@ export default function ChatShowcase() {
           {typing && <div className="chat-typing" aria-label="Beshooy is typing"><i/><i/><i/></div>}
         </div>
         <footer className="chat-window-foot"><span>Preview · sample exchange</span><span className="chat-send-icon" aria-hidden="true">➤</span></footer>
-      </div>
+      </Reveal>
     </section>
   );
 }

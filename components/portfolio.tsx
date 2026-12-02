@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { motion, MotionConfig } from "motion/react";
 import { demoVideo, images, projects, socialLinks, whatsappNumber, type Project } from "@/data/portfolio";
 import ChatShowcase from "@/components/chat-showcase";
+import { CINEMATIC_EASE, Reveal, SCROLL_VIEWPORT } from "@/components/motion-primitives";
 
 type IconName = Project["icon"] | "play" | "home" | "user" | "mail" | "sun" | "moon" | "arrow" | "scissors" | "clapper" | "palette" | "send" | "youtube" | "facebook" | "instagram" | "tiktok" | "x" | "close" | "chevron" | "whatsapp";
 
@@ -153,9 +155,16 @@ export default function Portfolio() {
     : projects[0];
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className={`site-shell theme-${theme}`} data-theme={theme}>
       <div className="hero-scene" style={{ backgroundImage: `${theme === "dark" ? "linear-gradient(90deg,rgba(5,6,6,.98) 0%,rgba(5,6,6,.86) 31%,rgba(5,6,6,.18) 77%,rgba(5,6,6,.55) 100%),linear-gradient(0deg,#050606 0%,transparent 26%)" : "linear-gradient(90deg,rgba(246,243,237,.98) 0%,rgba(246,243,237,.88) 31%,rgba(246,243,237,.12) 77%,rgba(246,243,237,.38) 100%),linear-gradient(0deg,#f6f3ed 0%,transparent 29%)"},url("${images.hero}")` }}>
-        <header className="topbar">
+        <motion.header
+          className="topbar"
+          initial={{ opacity: 0, y: -14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={SCROLL_VIEWPORT}
+          transition={{ duration: 0.5, ease: CINEMATIC_EASE }}
+        >
           <a className="brand" href="#top" aria-label="Beshooy Zayer home" onClick={() => setActiveNav("work")}>
             <LogoMark/><span className="brand-copy"><strong>Beshooy <em>Zayer</em></strong><small>VIDEO EDITOR</small></span>
           </a>
@@ -167,17 +176,28 @@ export default function Portfolio() {
           <button className="theme-toggle" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
             <Icon name="sun" size={15}/><span className="toggle-dot"/><Icon name="moon" size={15}/>
           </button>
-        </header>
+        </motion.header>
 
         <section className="hero-copy" id="top">
-          <div className="eyebrow"><span>VIDEO EDITOR</span><b>PORTFOLIO</b><i/></div>
-          <h1>Turn Ideas<br/>Into <span>Visual</span> Stories</h1>
-          <p className="hero-subtitle">Creative <b>•</b> Professional <b>•</b> Cinematic</p>
-          <div className="hero-actions">
+          <Reveal className="eyebrow" direction="down" distance={12} delay={0.04}><span>VIDEO EDITOR</span><b>PORTFOLIO</b><i/></Reveal>
+          <motion.h1
+            initial={{ opacity: 0, y: 22 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={SCROLL_VIEWPORT}
+            transition={{ duration: 0.65, delay: 0.12, ease: CINEMATIC_EASE }}
+          >Turn Ideas<br/>Into <span>Visual</span> Stories</motion.h1>
+          <motion.p
+            className="hero-subtitle"
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={SCROLL_VIEWPORT}
+            transition={{ duration: 0.55, delay: 0.2, ease: CINEMATIC_EASE }}
+          >Creative <b>•</b> Professional <b>•</b> Cinematic</motion.p>
+          <Reveal className="hero-actions" delay={0.28} distance={16}>
             <a className="explore-link" href="#work"><span className="hero-play"><Icon name="play" size={17}/></span>Explore My Work <Icon name="arrow" size={16}/></a>
             <span className="action-divider"/>
             <a href="#about" className="about-link">About Me <span aria-hidden="true">↓</span></a>
-          </div>
+          </Reveal>
         </section>
         <div className="film-edge film-left" aria-hidden="true"/>
       </div>
@@ -185,93 +205,140 @@ export default function Portfolio() {
       <main>
         <section id="work" className="work-section" aria-label="Selected video projects">
           {visibleProjects.length ? <div className="project-grid">
-            {visibleProjects.map((project) => <button className="project-card" key={project.id || project.title} onClick={(event) => openProject(project, event.currentTarget)} aria-label={`Play ${project.title}, ${project.category}`} style={{ backgroundImage: `linear-gradient(0deg,rgba(0,0,0,.78),transparent 54%),url("${project.image}")` }}>
-              <span className="project-meta"><span><Icon name={project.icon} size={14}/>{project.category}</span><time>{project.duration}</time></span>
-              <strong>{project.title}</strong><span className="card-play"><Icon name="play" size={17}/></span>
-            </button>)}
-          </div> : <div className="work-empty"><strong>New work coming soon</strong><p>Published video projects will appear here.</p></div>}
-          {visibleProjects.length > 0 && <a href="#featured" className="outline-button all-projects">View All Projects <Icon name="arrow" size={16}/></a>}
+            {visibleProjects.map((project, index) => (
+              <motion.button
+                className="project-card"
+                key={project.id || project.title}
+                onClick={(event) => openProject(project, event.currentTarget)}
+                aria-label={`Play ${project.title}, ${project.category}`}
+                style={{ backgroundImage: `linear-gradient(0deg,rgba(0,0,0,.78),transparent 54%),url("${project.image}")` }}
+                initial={{ opacity: 0, y: 26, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: false, amount: 0.15 }}
+                transition={{ duration: 0.55, delay: (index % 4) * 0.08, ease: CINEMATIC_EASE }}
+                whileHover={{ y: -4, transition: { duration: 0.2 } }}
+              >
+                <span className="project-meta"><span><Icon name={project.icon} size={14}/>{project.category}</span><time>{project.duration}</time></span>
+                <strong>{project.title}</strong><span className="card-play"><Icon name="play" size={17}/></span>
+              </motion.button>
+            ))}
+          </div> : <Reveal className="work-empty"><strong>New work coming soon</strong><p>Published video projects will appear here.</p></Reveal>}
+          {visibleProjects.length > 0 && (
+            <motion.a
+              href="#featured"
+              className="outline-button all-projects"
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={SCROLL_VIEWPORT}
+              transition={{ duration: 0.5, delay: 0.12, ease: CINEMATIC_EASE }}
+            >View All Projects <Icon name="arrow" size={16}/></motion.a>
+          )}
         </section>
 
         <section className="about-section section-rule" id="about">
-          <div className="about-copy">
+          <Reveal className="about-copy" direction="right" distance={20}>
             <SectionTitle>About Me</SectionTitle>
             <h2>Beshooy <span>Zayer</span></h2>
             <p>I&apos;m a passionate video editor who loves turning ideas into captivating visual stories. With a creative eye and a professional touch, I craft videos that inspire, entertain, and leave a lasting impression.</p>
             <a href="#featured" className="outline-button learn-more">Learn More <Icon name="arrow" size={15}/></a>
-          </div>
-          <div className="film-art" style={{ backgroundImage: `${theme === "dark" ? "linear-gradient(100deg,rgba(5,6,6,.3),rgba(174,79,25,.24),rgba(5,6,6,.42)),linear-gradient(90deg,#050606 0%,transparent 18%,rgba(5,6,6,.08) 75%,#050606 100%)" : "linear-gradient(100deg,rgba(246,243,237,.16),rgba(174,79,25,.18),rgba(246,243,237,.16)),linear-gradient(90deg,#f6f3ed 0%,transparent 18%,rgba(246,243,237,.06) 75%,#f6f3ed 100%)"},url("${images.film}")` }} aria-hidden="true"><div className="reel-rings"/></div>
-          <div className="skills-block">
+          </Reveal>
+          <Reveal className="film-art" direction="none" scale={0.95} delay={0.12} style={{ backgroundImage: `${theme === "dark" ? "linear-gradient(100deg,rgba(5,6,6,.3),rgba(174,79,25,.24),rgba(5,6,6,.42)),linear-gradient(90deg,#050606 0%,transparent 18%,rgba(5,6,6,.08) 75%,#050606 100%)" : "linear-gradient(100deg,rgba(246,243,237,.16),rgba(174,79,25,.18),rgba(246,243,237,.16)),linear-gradient(90deg,#f6f3ed 0%,transparent 18%,rgba(246,243,237,.06) 75%,#f6f3ed 100%)"},url("${images.film}")` }} aria-hidden="true"><div className="reel-rings"/></Reveal>
+          <Reveal className="skills-block" direction="up" distance={20} delay={0.08}>
             <SectionTitle>My Skills</SectionTitle>
             <div className="skills-grid">
-              <Skill icon="scissors" first="Video" second="Editing"/>
-              <Skill icon="clapper" first="Motion" second="Graphics"/>
-              <Skill icon="palette" first="Color" second="Grading"/>
-              <Skill icon="play" first="Story" second="telling"/>
+              <Skill icon="scissors" first="Video" second="Editing" delay={0}/>
+              <Skill icon="clapper" first="Motion" second="Graphics" delay={0.08}/>
+              <Skill icon="palette" first="Color" second="Grading" delay={0.16}/>
+              <Skill icon="play" first="Story" second="telling" delay={0.24}/>
             </div>
-          </div>
+          </Reveal>
         </section>
 
         <section id="featured" className="featured-section section-rule">
           {featuredProject ? <>
-            <button className="featured-image" onClick={(event) => openProject(featuredProject, event.currentTarget)} aria-label={`Play featured project ${featuredProject.title}`} style={{ backgroundImage: `linear-gradient(0deg,rgba(0,0,0,.75),transparent 60%),url("${featuredProject.image}")` }}>
+            <motion.button
+              className="featured-image"
+              onClick={(event) => openProject(featuredProject, event.currentTarget)}
+              aria-label={`Play featured project ${featuredProject.title}`}
+              style={{ backgroundImage: `linear-gradient(0deg,rgba(0,0,0,.75),transparent 60%),url("${featuredProject.image}")` }}
+              initial={{ opacity: 0, x: -24, scale: 0.97 }}
+              whileInView={{ opacity: 1, x: 0, scale: 1 }}
+              viewport={SCROLL_VIEWPORT}
+              transition={{ duration: 0.65, ease: CINEMATIC_EASE }}
+            >
               <span className="featured-badge"><Icon name="star" size={14} fill="currentColor"/> Featured Project</span>
               <span className="featured-big-play"><Icon name="play" size={30}/></span>
               <span className="featured-image-caption"><strong>{featuredProject.title}</strong><small>{featuredProject.description || "A cinematic journey around the world"}</small></span>
               <time>{featuredProject.duration}</time>
-            </button>
-            <div className="featured-copy">
+            </motion.button>
+            <Reveal className="featured-copy" direction="left" distance={24} delay={0.12}>
               <SectionTitle>Featured Project</SectionTitle>
               <h2>{featuredProject.title}</h2>
               <p>{featuredProject.description || "A breathtaking cinematic journey that captures the beauty of our world, with stunning visuals and dynamic editing."}</p>
               <div className="featured-actions"><button className="filled-button" onClick={(event) => openProject(featuredProject, event.currentTarget)}><Icon name={featuredProject.youtubeId || featuredProject.videoUrl ? "play" : "youtube"} size={17} fill="currentColor"/> {featuredProject.youtubeId || featuredProject.videoUrl ? "Watch Project" : "Watch Demo"}</button><a href="#work" className="outline-button">View More Projects <Icon name="arrow" size={15}/></a></div>
-            </div>
-          </> : <div className="featured-copy featured-empty">
+            </Reveal>
+          </> : <Reveal className="featured-copy featured-empty">
             <SectionTitle>Featured Project</SectionTitle>
             <h2>New work coming soon</h2>
             <p>Published projects will appear here as soon as they are added in the admin studio.</p>
-          </div>}
+          </Reveal>}
           <div className="film-edge film-right" aria-hidden="true"/>
         </section>
 
         <section className="testimonial-section section-rule" style={{ backgroundImage: `${theme === "dark" ? "linear-gradient(90deg,#050606 0%,rgba(5,6,6,.94) 35%,rgba(5,6,6,.16) 83%)" : "linear-gradient(90deg,#f6f3ed 0%,rgba(246,243,237,.93) 37%,rgba(246,243,237,.12) 84%)"},url("${images.city}")` }} aria-label="Testimonials">
-          <div className="testimonial-copy">
+          <Reveal className="testimonial-copy" direction="up" distance={22}>
             <SectionTitle>What People Say</SectionTitle>
             <div className="quote-row"><span className="quote-mark">“</span><blockquote key={testimonial}>{testimonials[testimonial].quote}</blockquote></div>
             <div className="reviewer"><span className="review-avatar">{testimonials[testimonial].initials}</span><span><strong>{testimonials[testimonial].name}</strong><span className="stars" aria-label="5 stars">★★★★★</span></span></div>
             <small className="sample-note">Sample testimonial</small>
-          </div>
-          <div className="testimonial-controls">
+          </Reveal>
+          <Reveal className="testimonial-controls" direction="up" distance={16} delay={0.14}>
             <div className="quote-arrows"><button onClick={() => moveTestimonial(-1)} aria-label="Previous testimonial"><Icon name="chevron" size={15}/></button><button onClick={() => moveTestimonial(1)} aria-label="Next testimonial"><Icon name="chevron" size={15}/></button></div>
             <div className="quote-dots">{testimonials.map((item, index) => <button key={item.initials} className={index === testimonial ? "selected" : ""} onClick={() => setTestimonial(index)} aria-label={`Show testimonial ${index + 1}`}/>)}</div>
-          </div>
+          </Reveal>
         </section>
 
         <ChatShowcase/>
 
         <section id="contact" className="contact-section section-rule">
-          <div className="contact-form-block">
+          <Reveal className="contact-form-block" direction="up" distance={22}>
             <SectionTitle>Get In Touch</SectionTitle>
             <h2>Let&apos;s Create Something <span>Amazing</span> Together!</h2>
             <label className="sr-only" htmlFor="contact-message">Your message</label>
             <textarea id="contact-message" value={message} onChange={(event) => { setMessage(event.target.value); if (event.target.value.trim()) setError(""); }} placeholder="Your message here..." aria-describedby={error ? "contact-error" : undefined}/>
             {error && <p className="form-error" id="contact-error" role="alert">{error}</p>}
             <button className="filled-button send-button" onClick={sendWhatsApp}><Icon name="send" size={18} fill="currentColor"/> Send Message via WhatsApp</button>
-          </div>
-          <a className="whatsapp-card" href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer" aria-label="Chat with Beshooy on WhatsApp">
+          </Reveal>
+          <motion.a
+            className="whatsapp-card"
+            href={`https://wa.me/${whatsappNumber}`}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Chat with Beshooy on WhatsApp"
+            initial={{ opacity: 0, y: 22, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={SCROLL_VIEWPORT}
+            transition={{ duration: 0.6, delay: 0.12, ease: CINEMATIC_EASE }}
+          >
             <Icon name="whatsapp" size={48}/><strong>Chat on WhatsApp</strong><b>+20 10 1639 6460</b><small>Quick &amp; Easy Contact</small>
-          </a>
-          <div className="camera-art" style={{ backgroundImage: `${theme === "dark" ? "linear-gradient(90deg,rgba(5,6,6,.2),rgba(5,6,6,.05) 42%,rgba(5,6,6,.18))" : "linear-gradient(90deg,rgba(246,243,237,.2),rgba(246,243,237,.03) 42%,rgba(246,243,237,.22))"},url("${images.camera}")` }} aria-hidden="true"><span>Video<br/>Speaks!</span></div>
+          </motion.a>
+          <Reveal className="camera-art" direction="left" distance={20} delay={0.2} style={{ backgroundImage: `${theme === "dark" ? "linear-gradient(90deg,rgba(5,6,6,.2),rgba(5,6,6,.05) 42%,rgba(5,6,6,.18))" : "linear-gradient(90deg,rgba(246,243,237,.2),rgba(246,243,237,.03) 42%,rgba(246,243,237,.22))"},url("${images.camera}")` }} aria-hidden="true"><span>Video<br/>Speaks!</span></Reveal>
         </section>
       </main>
 
-      <footer className="footer section-rule">
+      <motion.footer
+        className="footer section-rule"
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={SCROLL_VIEWPORT}
+        transition={{ duration: 0.55, ease: CINEMATIC_EASE }}
+      >
         <a className="footer-brand" href="#top"><LogoMark/><strong>Beshooy <em>Zayer</em></strong><i/> <span>Video Editor</span></a>
         <div className="footer-motto"><i/>Create <b>•</b> Edit <b>•</b> Inspire<i/></div>
         <div className="social-links" aria-label="Social media">
           <a href={socialLinks.youtube} aria-label="YouTube"><Icon name="youtube" size={17} fill="currentColor"/></a><a href={socialLinks.facebook} aria-label="Facebook"><Icon name="facebook" size={17} fill="currentColor"/></a><a href={socialLinks.instagram} aria-label="Instagram"><Icon name="instagram" size={17}/></a><a href={socialLinks.tiktok} aria-label="TikTok"><Icon name="tiktok" size={17}/></a><a href={socialLinks.x} aria-label="X"><Icon name="x" size={17}/></a>
         </div>
-      </footer>
+      </motion.footer>
 
       {selectedProject && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeProject(); }}>
         <section ref={dialogRef} className="video-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -281,6 +348,7 @@ export default function Portfolio() {
         </section>
       </div>}
     </div>
+    </MotionConfig>
   );
 }
 
@@ -288,6 +356,6 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
   return <div className="section-title"><h3>{children}</h3><i/></div>;
 }
 
-function Skill({ icon, first, second }: { icon: IconName; first: string; second: string }) {
-  return <div className="skill"><span className="skill-icon"><Icon name={icon} size={25}/></span><strong>{first}<br/>{second}</strong></div>;
+function Skill({ icon, first, second, delay = 0 }: { icon: IconName; first: string; second: string; delay?: number }) {
+  return <Reveal className="skill" delay={delay} distance={18} scale={0.96}><span className="skill-icon"><Icon name={icon} size={25}/></span><strong>{first}<br/>{second}</strong></Reveal>;
 }
