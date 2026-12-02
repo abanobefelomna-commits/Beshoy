@@ -1,5 +1,5 @@
 import "server-only";
-import { projects, type Project } from "@/data/portfolio";
+import { images, type Project } from "@/data/portfolio";
 import { youtubeThumbnailUrl } from "@/lib/youtube";
 import { getDb } from "./db";
 
@@ -55,7 +55,7 @@ export function toPublicVideo(row: VideoRow): Project & { id: string; descriptio
     title: row.title,
     category: row.category,
     duration: formatDuration(row.duration_seconds),
-    image: thumbnail || projects[0].image,
+    image: thumbnail || images.film,
     icon: categoryIcons[row.category] || "camera",
     videoUrl: row.video_key ? `/api/videos/${id}/file` : undefined,
     youtubeId: row.youtube_video_id || undefined,

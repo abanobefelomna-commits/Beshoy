@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { demoVideo, images, projects, socialLinks, whatsappNumber, type Project } from "@/data/portfolio";
+import { images, socialLinks, whatsappNumber, type Project } from "@/data/portfolio";
 import ChatShowcase from "@/components/chat-showcase";
 
 type IconName = Project["icon"] | "play" | "home" | "user" | "mail" | "sun" | "moon" | "arrow" | "scissors" | "clapper" | "palette" | "send" | "youtube" | "facebook" | "instagram" | "tiktok" | "x" | "close" | "chevron" | "whatsapp";
@@ -147,10 +147,8 @@ export default function Portfolio() {
     setTestimonial((current) => (current + direction + testimonials.length) % testimonials.length);
   };
 
-  const visibleProjects = catalog.hasProjects ? catalog.videos : projects;
-  const featuredProject = catalog.hasProjects
-    ? catalog.videos.find((project) => project.featured) || catalog.videos[0]
-    : projects[0];
+  const visibleProjects = catalog.videos;
+  const featuredProject = catalog.videos.find((project) => project.featured) || catalog.videos[0];
 
   return (
     <div className={`site-shell theme-${theme}`} data-theme={theme}>
@@ -275,9 +273,8 @@ export default function Portfolio() {
 
       {selectedProject && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeProject(); }}>
         <section ref={dialogRef} className="video-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-          <div className="modal-heading"><span><small>{selectedProject.youtubeId || selectedProject.videoUrl ? "PROJECT VIDEO" : "VIDEO PREVIEW · DEMO"}</small><strong id="modal-title">{selectedProject.title}</strong></span><button ref={modalCloseRef} onClick={closeProject} aria-label="Close video preview"><Icon name="close" size={21}/></button></div>
-          <div className="video-frame">{selectedProject.youtubeId ? <iframe src={`https://www.youtube-nocookie.com/embed/${selectedProject.youtubeId}?autoplay=1&rel=0`} title={`${selectedProject.title} — project video`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/> : selectedProject.videoUrl ? <video src={selectedProject.videoUrl} controls autoPlay playsInline preload="metadata" aria-label={selectedProject.title}/> : <iframe src={`https://www.youtube-nocookie.com/embed/${demoVideo.id}?autoplay=1&rel=0`} title={`${selectedProject.title} — ${demoVideo.title}`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>}</div>
-          {!selectedProject.youtubeId && !selectedProject.videoUrl && <p className="demo-note">Temporary public demo video by Blender Foundation. Replace with the finished project video when available.</p>}
+          <div className="modal-heading"><span><small>PROJECT VIDEO</small><strong id="modal-title">{selectedProject.title}</strong></span><button ref={modalCloseRef} onClick={closeProject} aria-label="Close video preview"><Icon name="close" size={21}/></button></div>
+          <div className="video-frame">{selectedProject.youtubeId ? <iframe src={`https://www.youtube-nocookie.com/embed/${selectedProject.youtubeId}?autoplay=1&rel=0`} title={`${selectedProject.title} — project video`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/> : selectedProject.videoUrl ? <video src={selectedProject.videoUrl} controls autoPlay playsInline preload="metadata" aria-label={selectedProject.title}/> : <p className="demo-note">Video preview is not available for this project yet.</p>}</div>
         </section>
       </div>}
     </div>
